@@ -39,6 +39,7 @@ export interface ArrayMap {
 
 export interface DataTypeMap {
   float32: Float32Array;
+  packedF16: Int32Array;
   int32: Int32Array;
   bool: Uint8Array;
   complex64: Float32Array;
@@ -49,13 +50,14 @@ export interface SingleValueMap {
   bool: boolean;
   int32: number;
   float32: number;
+  packedF16: number;
   complex64: number;
   string: string;
 }
 
 /** @docalias 'float32'|'int32'|'bool'|'complex64'|'string' */
 export type DataType = keyof DataTypeMap;
-export type NumericDataType = 'float32'|'int32'|'bool'|'complex64';
+export type NumericDataType = 'float32'|'int32'|'packedF16'|'bool'|'complex64';
 
 export type DataTypeFor<T extends number|string|boolean> =
     T extends number|boolean ? NumericDataType : T extends string ? 'string' :
@@ -91,6 +93,7 @@ export interface RecursiveArray<T extends any> {
 enum UpcastInt32AndMap {
   'float32' = 'float32',
   'int32' = 'int32',
+  'packedF16' = 'int32',
   'bool' = 'int32',
   'complex64' = 'complex64'
 }
@@ -98,6 +101,7 @@ enum UpcastInt32AndMap {
 enum UpcastBoolAndMap {
   'float32' = 'float32',
   'int32' = 'int32',
+  'packedF16' = 'int32',
   'bool' = 'bool',
   'complex64' = 'complex64'
 }
@@ -105,6 +109,7 @@ enum UpcastBoolAndMap {
 enum UpcastFloat32AndMap {
   'float32' = 'float32',
   'int32' = 'float32',
+  'packedF16' = 'float32',
   'bool' = 'float32',
   'complex64' = 'complex64'
 }
@@ -112,6 +117,7 @@ enum UpcastFloat32AndMap {
 enum UpcastComplex64AndMap {
   'float32' = 'complex64',
   'int32' = 'complex64',
+  'packedF16' = 'complex64',
   'bool' = 'complex64',
   'complex64' = 'complex64'
 }
@@ -119,6 +125,7 @@ enum UpcastComplex64AndMap {
 const upcastTypeMap = {
   'float32': UpcastFloat32AndMap,
   'int32': UpcastInt32AndMap,
+  'packedF16': UpcastInt32AndMap,
   'bool': UpcastBoolAndMap,
   'complex64': UpcastComplex64AndMap
 };

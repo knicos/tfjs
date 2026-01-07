@@ -166,11 +166,11 @@ export function backpropagateGradients(
 
       // Call the gradient function.
       const dx = tidy(() => inputGradients[inputName]());
-      if (dx.dtype !== 'float32') {
+      if (dx.dtype !== 'float32' && dx.dtype !== 'packedF16') {
         throw new Error(
             `Error in gradient for op ${
                 node.kernelName}. The gradient of input ` +
-            `${inputName} must have 'float32' dtype, but has '${dx.dtype}'`);
+            `${inputName} must have 'float32' or 'packedF16' dtype, but has '${dx.dtype}'`);
       }
       const x = node.inputs[inputName];
       if (!util.arraysEqual(dx.shape, x.shape)) {

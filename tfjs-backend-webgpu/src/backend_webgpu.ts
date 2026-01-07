@@ -390,7 +390,7 @@ export class WebGPUBackend extends KernelBackend {
       const imagValues =
           this.readSync(complexTensorInfos.imag.dataId) as Float32Array;
       const complexVals = util.convertBackendValuesAndArrayBuffer(
-          backend_util.mergeRealAndImagArrays(realValues, imagValues).buffer,
+          backend_util.mergeRealAndImagArrays(realValues, imagValues).buffer as ArrayBuffer,
           'float32');
       this.convertAndCacheOnCPU(dataId, complexVals);
       return complexVals;
@@ -749,7 +749,7 @@ export class WebGPUBackend extends KernelBackend {
             size, GPUBufferUsage.MAP_WRITE | GPUBufferUsage.COPY_SRC, true,
             false);
         const arrayBuffer = stagingBuffer.getMappedRange();
-        if (tensorData.dtype === 'int32' || tensorData.dtype === 'bool') {
+        if (tensorData.dtype === 'int32' || tensorData.dtype === 'packedF16' || tensorData.dtype === 'bool') {
           new Int32Array(arrayBuffer).set(tensorData.values as TypedArray);
         } else {
           new Float32Array(arrayBuffer).set(tensorData.values as Float32Array);
@@ -763,7 +763,7 @@ export class WebGPUBackend extends KernelBackend {
         this.stagingPendingDisposal.push(stagingBuffer);
       } else {
         const arrayBuffer = buffer.getMappedRange();
-        if (tensorData.dtype === 'int32' || tensorData.dtype === 'bool') {
+        if (tensorData.dtype === 'int32' || tensorData.dtype === 'packedF16' || tensorData.dtype === 'bool') {
           new Int32Array(arrayBuffer).set(tensorData.values as TypedArray);
         } else {
           new Float32Array(arrayBuffer).set(tensorData.values as Float32Array);

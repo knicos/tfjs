@@ -145,7 +145,7 @@ export function flatDispatchLayout(shape: number[]) {
 
 export function GPUBytesPerElement(dtype: DataType): number {
   if (dtype === 'float32' || dtype === 'int32' || dtype === 'bool' ||
-      dtype === 'string') {
+      dtype === 'string' || dtype === 'packedF16') {
     return 4;
   } else if (dtype === 'complex64') {
     return 8;

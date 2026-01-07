@@ -28,6 +28,7 @@
   "devDependencies": {
     "@babel/polyfill": "^7.8.7",
     "@tensorflow/tfjs-core": "link:../link-package/node_modules/@tensorflow/tfjs-core",
+    "@webgpu/types": "^0.1.68",
     "jasmine": "link:../node_modules/jasmine",
     "jasmine-core": "link:../node_modules/jasmine-core",
     "karma": "~6.4.0",
@@ -35,8 +36,8 @@
     "karma-chrome-launcher": "~3.1.1",
     "karma-commonjs": "^1.0.0",
     "karma-jasmine": "~5.1.0",
-    "karma-typescript": "~5.5.3",
     "karma-jasmine-html-reporter": "^2.0.0",
+    "karma-typescript": "~5.5.3",
     "karma-typescript-es6-transform": "^5.0.2"
   },
   "dependencies": {

@@ -40,6 +40,9 @@ if (isWebGPUSupported()) {
     if (adapter.features.has('bgra8unorm-storage')) {
       requiredFeatures.push(['bgra8unorm-storage']);
     }
+    if (adapter.features.has('subgroups')) {
+      requiredFeatures.push('subgroups');
+    }
     deviceDescriptor.requiredFeatures =
         requiredFeatures as Iterable<GPUFeatureName>;
 

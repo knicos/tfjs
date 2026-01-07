@@ -166,6 +166,7 @@ class EngineState {
 }
 
 export class Engine implements TensorTracker, DataMover {
+  readonly version = 'GENAI_PATCH_1';
   state: EngineState;
   backendName: string;
   registry: {[id: string]: KernelBackend} = {};
@@ -508,7 +509,7 @@ export class Engine implements TensorTracker, DataMover {
     const inputs = {x};
     const grad = (dy: Tensor) => ({
       x: () => {
-        const dtype = 'float32';
+        const dtype = x.dtype === 'packedF16' ? 'packedF16' : 'float32';
         const gradInputs = {x: dy};
         const attrs = {dtype};
 
@@ -1311,5 +1312,6 @@ export const ENGINE = getOrMakeEngine();
 export function add(a: Tensor, b: Tensor): Tensor {
   // We duplicate Add here to avoid a circular dependency with add.ts.
   const inputs = {a, b};
-  return ENGINE.runKernel(Add, inputs as unknown as NamedTensorMap);
+  const isPacked = a.dtype === 'packedF16' || b.dtype === 'packedF16';
+  return ENGINE.runKernel(isPacked ? 'Add16' : Add, inputs as unknown as NamedTensorMap);
 }

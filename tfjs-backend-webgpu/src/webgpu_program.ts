@@ -27,6 +27,9 @@ export enum PixelsOpType {
 export interface WebGPUProgram {
   // Whether to use atomic built-in functions.
   atomic?: boolean;
+  // Whether the program uses subgroups.
+  subgroups?: boolean;
+  subgroupBuiltins?: boolean;
   // dispatch specifies geometry of thread groups - derived from dispatchLayout.
   dispatch: [number, number, number];
   // dispatchLayout enumerates how tensor dimensions are distributed among
@@ -176,12 +179,16 @@ export function getStartHeaderString(
                 @builtin(global_invocation_id) GlobalId : vec3<u32>,
                 @builtin(local_invocation_index) LocalIndex: u32,
                 @builtin(workgroup_id) WorkgroupId : vec3<u32>,
+                ${program.subgroupBuiltins ? '@builtin(subgroup_invocation_id) SubgroupInvocationId : u32,' : ''}
+                ${program.subgroupBuiltins ? '@builtin(subgroup_size) SubgroupSize : u32,' : ''}
                 @builtin(num_workgroups) NumWorkgroups : vec3<u32>) {
         localId = LocalId;
         localIndex = LocalIndex;
         globalId = GlobalId;
         numWorkgroups = NumWorkgroups;
         workgroupId = WorkgroupId;
+        ${program.subgroupBuiltins ? 'subgroupInvocationId = SubgroupInvocationId' : ''};
+        ${program.subgroupBuiltins ? 'subgroupSize = SubgroupSize' : ''};
         ${useGlobalIndex ? `main(getGlobalIndex());` : `main();`};
       }
     `;
@@ -210,6 +217,8 @@ function makeShader(
       var<private> globalId: vec3<u32>;
       var<private> numWorkgroups: vec3<u32>;
       var<private> workgroupId: vec3<u32>;
+      ${program.subgroupBuiltins ? 'var<private> subgroupInvocationId: u32;' : ''}
+      ${program.subgroupBuiltins ? 'var<private> subgroupSize: u32;' : ''}
 
       // Only used when the y/z dimension of workgroup size is 1.
       fn getGlobalIndex() -> i32 {
@@ -316,7 +325,10 @@ function makeShader(
   const coordsSnippet =
       getOutputCoordsSnippet(outputData.shape, program.dispatchLayout);
 
+  const enableSnippet = program.subgroups ? 'enable subgroups;' : '';
+
   const sources = [
+    enableSnippet,
     commonSnippet, prefixSnippets.join('\n') + isInfSnippet,
     getCoordsFromIndexSnippet(outputData.shape), coordsSnippet,
     getOutputIndexFromCoordsSnippet(outputData.shape.length)
@@ -782,7 +794,7 @@ function isFlatDispatch(program: WebGPUProgram): boolean {
 export function dataTypeToGPUType(type: DataType, component = 1) {
   if (type === 'float32') {
     return typeSnippet(component, 'f32');
-  } else if (type === 'int32' || type === 'bool') {
+  } else if (type === 'int32' || type === 'bool' || type === 'packedF16') {
     return typeSnippet(component, 'i32');
   }
   throw new Error(`type ${type} is not supported.`);

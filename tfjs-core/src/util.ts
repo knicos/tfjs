@@ -36,7 +36,7 @@ export function createScalarValue(
 
 function noConversionNeeded(a: TensorLike, dtype: DataType): boolean {
   return (a instanceof Float32Array && dtype === 'float32') ||
-      (a instanceof Int32Array && dtype === 'int32') ||
+      (a instanceof Int32Array && (dtype === 'int32' || dtype === 'packedF16')) ||
       (a instanceof Uint8Array && dtype === 'bool');
 }
 
@@ -56,7 +56,7 @@ export function toTypedArray(a: TensorLike, dtype: DataType): TypedArray {
   }
   if (dtype == null || dtype === 'float32' || dtype === 'complex64') {
     return new Float32Array(a as number[]);
-  } else if (dtype === 'int32') {
+  } else if (dtype === 'int32' || dtype === 'packedF16') {
     return new Int32Array(a as number[]);
   } else if (dtype === 'bool') {
     const bool = new Uint8Array((a as number[]).length);

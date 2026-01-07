@@ -441,7 +441,7 @@ export function getArrayFromDType<D extends DataType>(
   let values = null;
   if (dtype == null || dtype === 'float32') {
     values = new Float32Array(size);
-  } else if (dtype === 'int32') {
+  } else if (dtype === 'int32' || dtype === 'packedF16') {
     values = new Int32Array(size);
   } else if (dtype === 'bool') {
     values = new Uint8Array(size);
@@ -466,7 +466,7 @@ export function checkConversionForErrors<D extends DataType>(
 /** Returns true if the dtype is valid. */
 export function isValidDtype(dtype: DataType): boolean {
   return dtype === 'bool' || dtype === 'complex64' || dtype === 'float32' ||
-      dtype === 'int32' || dtype === 'string';
+      dtype === 'int32' || dtype === 'string' || dtype === 'packedF16';
 }
 
 /**
@@ -490,7 +490,7 @@ export function hasEncodingLoss(oldType: DataType, newType: DataType): boolean {
 }
 
 export function bytesPerElement(dtype: DataType): number {
-  if (dtype === 'float32' || dtype === 'int32') {
+  if (dtype === 'float32' || dtype === 'int32' || dtype === 'packedF16') {
     return 4;
   } else if (dtype === 'complex64') {
     return 8;
@@ -625,7 +625,7 @@ export function convertBackendValuesAndArrayBuffer(
   }
   if (dtype === 'float32') {
     return data instanceof Float32Array ? data : new Float32Array(data);
-  } else if (dtype === 'int32') {
+  } else if (dtype === 'int32' || dtype === 'packedF16') {
     return data instanceof Int32Array ? data : new Int32Array(data);
   } else if (dtype === 'bool' || dtype === 'string') {
     return Uint8Array.from(new Int32Array(data));
@@ -638,7 +638,7 @@ export function makeOnesTypedArray<D extends DataType>(
     size: number, dtype: D): DataTypeMap[D] {
   const array = makeZerosTypedArray(size, dtype);
   for (let i = 0; i < array.length; i++) {
-    array[i] = 1;
+    array[i] = dtype === 'packedF16' ? 0b00111100000000000011110000000000 : 1;
   }
   return array;
 }
@@ -647,7 +647,7 @@ export function makeZerosTypedArray<D extends DataType>(
     size: number, dtype: D): DataTypeMap[D] {
   if (dtype == null || dtype === 'float32' || dtype === 'complex64') {
     return new Float32Array(size) as DataTypeMap[D];
-  } else if (dtype === 'int32') {
+  } else if (dtype === 'int32' || dtype === 'packedF16') {
     return new Int32Array(size) as DataTypeMap[D];
   } else if (dtype === 'bool') {
     return new Uint8Array(size) as DataTypeMap[D];
@@ -666,7 +666,7 @@ export function makeZerosNestedTypedArray<D extends DataType>(
   const size = shape.reduce((prev, curr) => prev * curr, 1);
   if (dtype == null || dtype === 'float32') {
     return toNestedArray(shape, new Float32Array(size));
-  } else if (dtype === 'int32') {
+  } else if (dtype === 'int32' || dtype === 'packedF16') {
     return toNestedArray(shape, new Int32Array(size));
   } else if (dtype === 'bool') {
     return toNestedArray(shape, new Uint8Array(size));
